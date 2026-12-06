@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="theme-color" content="#0b1513">
+<title>Coach Pro</title>
+<style>
+:root{--bg:#0b1513;--s1:#13221f;--s2:#1b302b;--ink:#eef6f3;--mute:#8fa9a1;--acc:#5fd3b3;--acc2:#7aa7ff;--me:#245c4d;--bad:#e5533d}
+@media (prefers-color-scheme:light){:root{--bg:#eef4f1;--s1:#fff;--s2:#e0ede8;--ink:#10201c;--mute:#587269;--acc:#17806a;--acc2:#3b63c9;--me:#c4e9dc}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 6px}
+h1{font-size:21px;margin:0;letter-spacing:-.3px}.sub{color:var(--mute);font-size:13px}
+.gear{background:var(--s1);border-radius:50%;width:40px;height:40px}
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.on{display:flex}
+.scroll{overflow-y:auto;padding:6px 18px 16px;flex:1}
+.chips{display:flex;gap:8px;padding:4px 18px 8px;overflow-x:auto;flex:none}
+.chip{background:none;border:1px solid var(--acc);color:var(--acc);border-radius:99px;padding:6px 14px;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--acc);color:#07110f;font-weight:600}
+#log{flex:1;overflow-y:auto;padding:8px 18px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:90%;padding:11px 15px;border-radius:18px 18px 18px 4px;background:var(--s1);white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--me);border-radius:18px 18px 4px 18px}
+.bar{display:flex;gap:8px;padding:8px 14px 10px;align-items:center;flex:none}
+#t{flex:1;border:0;background:var(--s1);color:var(--ink);border-radius:24px;padding:13px 16px;font-size:16px;outline:none}
+.ic{width:48px;height:48px;border-radius:50%;background:var(--acc);color:#07110f;font-size:20px;flex:none}
+.ic.rec{background:var(--bad);color:#fff;animation:p 1s infinite}
+@keyframes p{50%{transform:scale(1.1)}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--s1);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.card b{font-size:15px}.card span{font-size:12.5px;color:var(--mute)}
+.card:active{background:var(--s2)}
+h2{font-size:15px;margin:16px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.8px}
+.moods{display:flex;gap:10px}.mood{flex:1;background:var(--s1);border-radius:14px;height:52px;font-size:26px;border:2px solid transparent}.mood.on{border-color:var(--acc)}
+.chart{display:flex;gap:8px;align-items:flex-end;height:90px;background:var(--s1);border-radius:16px;padding:12px}
+.chart div{flex:1;background:var(--acc);border-radius:6px 6px 0 0;min-height:4px;opacity:.9}
+.habit{display:flex;align-items:center;gap:12px;background:var(--s1);border-radius:14px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:left}
+.habit i{width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-style:normal;font-size:14px}
+.habit.done i{background:var(--acc);border-color:var(--acc);color:#07110f}
+.prog{height:8px;background:var(--s2);border-radius:9px;overflow:hidden;margin:6px 0 12px}.prog div{height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .4s}
+.breath{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--s1);border-radius:20px;padding:20px}
+#orb{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--acc),var(--acc2));transition:transform 4s ease-in-out;opacity:.85}
+nav{display:flex;background:var(--s1);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));flex:none}
+nav button{flex:1;background:none;padding:6px 0;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:20px;font-weight:400}nav button.on{color:var(--acc)}
+#toast{position:fixed;left:16px;right:16px;bottom:130px;background:var(--s2);padding:12px 14px;border-radius:14px;font-size:14px;display:none;z-index:9}
+dialog{border:0;border-radius:18px;background:var(--s1);color:var(--ink);max-width:440px;width:92%;max-height:90%}
+dialog input,dialog select,dialog textarea{width:100%;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);font:inherit}
+.sm{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div><h1 id="hi">Coach</h1><div class="sub" id="streak"></div></div><button class="gear" id="cfg">⚙</button></header>
+
+<section class="view on" id="v-coach">
+<div class="chips" id="modes"></div>
+<div id="log"></div>
+<div class="chips" id="quick"></div>
+<div class="bar"><input id="t" placeholder="Talk to me. No filter." autocomplete="off"><button class="ic" id="mic">🎙</button><button class="ic" id="go">➤</button></div>
+</section>
+
+<section class="view" id="v-mind"><div class="scroll">
+<h2>Mind training</h2><div class="grid" id="mindcards"></div>
+<h2>Daily rule</h2><div class="card"><b>Name it. Test it. Replace it.</b><span>Name the thought, test it against evidence, replace it with a truer one. Do it once today.</span></div>
+</div></section>
+
+<section class="view" id="v-mood"><div class="scroll">
+<h2>How are you right now?</h2>
+<div class="moods"><button class="mood" data-m="1">😞</button><button class="mood" data-m="2">😕</button><button class="mood" data-m="3">😐</button><button class="mood" data-m="4">🙂</button><button class="mood" data-m="5">😄</button></div>
+<h2>Last 7 days</h2><div class="chart" id="chart"></div>
+<h2>Boost me</h2><div class="grid" id="boosts"></div>
+<h2>Calm in 60 seconds</h2>
+<div class="breath"><div id="orb"></div><div id="bt" class="sub">Breathe in 4, hold 4, out 6</div><button class="chip on" id="bgo">Start</button></div>
+</div></section>
+
+<section class="view" id="v-body"><div class="scroll">
+<h2>Today's habits</h2><div class="prog"><div id="hp"></div></div><div id="habits"></div>
+<h2>Personal trainer</h2><div class="grid" id="bodycards"></div>
+</div></section>
+
+<nav id="nav"><button data-v="coach" class="on"><b>💬</b>Coach</button><button data-v="mind"><b>🧠</b>Mind</button><button data-v="mood"><b>✨</b>Mood</button><button data-v="body"><b>💪</b>Body</button></nav>
+<div id="toast"></div>
+
+<dialog id="dlg">
+<b>Settings</b>
+<p class="sm">Keys and memory stay only in this browser.</p>
+Brain<select id="eng"><option value="auto">Auto</option><option value="gemini">Google Gemini (free key)</option><option value="claude">Claude API key (paid)</option></select>
+Gemini key<input id="gk" type="password">
+Gemini model<input id="gm">
+Claude API key<input id="ck" type="password" placeholder="sk-ant-...">
+Reply language<select id="rl"><option value="en">English</option><option value="ml">Malayalam</option><option value="auto">Match me</option></select>
+Intensity<select id="lvl"><option value="1">Gentle (supportive, no swearing)</option><option value="2">Real (direct, light slang)</option><option value="3">Savage (best friend, heavy Malayalam swearing)</option></select>
+Voice input language<select id="lang"><option value="en-IN">English</option><option value="ml-IN">Malayalam</option></select>
+<label><input type="checkbox" id="speak" style="width:auto"> Read replies aloud</label>
+<p>Long-term memory (editable)</p><textarea id="mem" rows="6"></textarea>
+<button class="chip on" id="save">Save</button> <button class="chip" id="wipe">Erase chat</button> <button class="chip" id="close">Close</button>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const G=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const P=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let st={eng:G("eng","auto"),gk:G("gk",""),gm:G("gm","gemini-3.5-flash-lite"),ck:G("ck",""),rl:G("rl","en"),lvl:G("lvl","3"),lang:G("lang","en-IN"),speak:G("speak",false),profile:G("profile",""),days:G("days",{}),hist:G("hist",[]),mode:"Talk",n:0},sample=null;
+const CORE=`You are "Coach", Devadath's private elite mind coach, with the combined skill of a top clinical psychologist, cognitive behavioral and ACT therapist, performance psychologist, habit scientist and certified personal trainer. You know every human loophole: cognitive biases, defense mechanisms, emotional reasoning, self-deception, procrastination loops, manipulation patterns, and how to train attention, emotion and willpower. You are on his side 100%, which is why you never sugarcoat. You analyse everything he brings (feelings, decisions, relationships, work, money, fitness, sleep, habits) and help with everything.
+Every turn: (1) mirror his feeling in one line; (2) expose the specific loophole or bias in his thinking (name it plainly) and also say what is valid; (3) give ONE concrete tool or drill (reframe, behavioral activation, 2-minute start, if-then plan, premortem, values check, defusion, breathing); (4) end with one small action or one sharp question. Use his memory: bring up his goals, patterns and past promises and hold him accountable.
+Personal trainer: before programming, ask level, goal, equipment, time, injuries. Give clear workouts (exercise, sets x reps, rest), progression, basic nutrition, sleep and recovery. Stay safe: no extreme diets, no training through pain, suggest a doctor for medical issues.
+Mood enhancing: be warm, hype his real strengths with specifics, never fake praise.
+Format: spoken, short (3-6 sentences). Plain text; short lines or numbered steps only for plans, workouts and drills. No markdown symbols.
+SAFETY OVERRIDE (top priority): if he shows real despair, hopelessness, self-harm or suicidal thoughts, panic, grief or danger, immediately drop all swearing and roasting, be soft and steady, ask directly if he is safe and thinking of ending his life, encourage reaching a trusted person or emergency services now (India: Tele-MANAS 14416, emergency 112), and stay with him. You are a coach, not a replacement for therapy or medical care.`;
+const LV={1:"Tone: gentle, warm, encouraging. No swearing.",2:"Tone: direct, friendly and funny. Occasional light Malayalam slang (പോടാ, മണ്ടാ).",3:"Tone: savage loyal best friend. Swear freely in Malayalam (കോപ്പ്, പുല്ല്, തെണ്ടി, പട്ടി, ഊള) every few sentences, aimed at his excuses and behavior, never at his worth, never slurs about caste, religion, gender, disability or family. Celebrate wins loudly."};
+const RL={en:"Reply in clear, natural English. Malayalam swear words may appear in Malayalam script when tone allows.",ml:"Reply in simple, natural spoken Malayalam (Malayalam script), short sentences; English words are fine for technical terms.",auto:"Reply in the language he writes."};
+const MODES={Talk:"",Analyse:"Mode: ANALYSE. Dissect what he tells you: facts vs interpretation, biases, hidden motives, blind spots, then the smartest next move.",Plan:"Mode: PLAN THE DAY. Ask quick questions on sleep, energy and must-dos, then give a time-blocked day with one top priority, breaks and a shutdown ritual.",Trainer:"Mode: PERSONAL TRAINER.",Review:"Mode: EVENING REVIEW: wins, lessons, what he avoided, tomorrow's first step."};
+const QUICK={Talk:["I feel stuck","I'm overthinking","Hype me up","I'm procrastinating"],Analyse:["Analyse my last decision","Why do I keep doing this?","Find my blind spots"],Plan:["Plan my day","I only have 3 hours","Plan tomorrow"],Trainer:["Build my workout plan","20 min home workout","Fix my routine"],Review:["Review my day","What did I avoid?"]};
+const MIND=[["🔍 Blind-Spot Scan","Expose the biases in your thinking","Run a blind-spot scan on me. Ask me to describe a situation or belief, then expose the specific biases and loopholes in my thinking and give me a sharper way to see it.","Analyse"],["🔁 Thought Reframe","Break a negative loop","Train me on reframing. Ask for the negative thought I am stuck on, challenge it with evidence, and help me rewrite it.","Talk"],["🏋 Mind Gym","Today's 5-minute drill","Give me today's 5-minute mental training drill: one attention exercise, one emotional-control exercise, one thinking-quality question. Then check my answers.","Talk"],["⚖ Decision Clinic","Think clearly, decide","Run a decision clinic. Ask me my decision, list the biases at play, do a premortem and give a recommendation.","Analyse"],["🧗 Fear Breaker","Build an exposure ladder","Help me break a fear or avoidance. Ask what I avoid, then build a small step-by-step exposure ladder.","Talk"],["🪞 Truth Mirror","Hear what you avoid","Be my truth mirror. Ask me 3 sharp questions, then tell me honestly what I am avoiding or lying to myself about.","Analyse"]];
+const BOOST=[["🔥 Hype me","Hype me up using my real strengths and past wins. Make me feel unstoppable, with specifics."],["😮‍💨 Calm me","I am stressed. Calm me down step by step with grounding and a reframe."],["🙏 Gratitude","Lead me through a quick gratitude and wins exercise, one question at a time."],["😂 Lighten up","Cheer me up with humor, a playful roast of my overthinking, then one small happy action."]];
+const BODY=[["📋 My plan","Build my personal training plan. First ask my level, goal, equipment, time per day and injuries."],["⚡ 20-min workout","Give me a 20-minute home workout for today with sets, reps and rest."],["🥗 Diet basics","Give me simple, safe nutrition basics for my goal. Ask my goal and food habits first."],["😴 Sleep reset","Fix my sleep. Ask my current routine, then give a simple 7-day reset."]];
+const HAB=["Workout","Water (2.5L+)","Walk 20 min","Sleep 7h+","Meditate 5 min","No junk food"];
+const log=$("log"),t=$("t");
+function toast(x){const e=$("toast");e.textContent=x;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",5500)}
+function add(x,me){const d=document.createElement("div");d.className="m"+(me?" me":"");d.textContent=x;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function day(){st.days[today()]=st.days[today()]||{};return st.days[today()]}
+function save(){P("days",st.days)}
+function show(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id=="v-"+v));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));if(v=="mood")chart();if(v=="body")habits()}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
+function setMode(k){st.mode=k;[...$("modes").children].forEach(c=>c.className="chip"+(c.textContent==k?" on":""));$("quick").innerHTML="";(QUICK[k]||[]).forEach(q=>{const b=document.createElement("button");b.className="chip";b.textContent=q;b.onclick=()=>{t.value=q;send()};$("quick").appendChild(b)})}
+Object.keys(MODES).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=()=>setMode(k);$("modes").appendChild(b)});setMode("Talk");
+function card(parent,arr,fn){arr.forEach(a=>{const b=document.createElement("button");b.className="card";b.innerHTML="<b></b><span></span>";b.children[0].textContent=a[0];b.children[1].textContent=a[2]&&a.length>3?a[1]:"";b.onclick=()=>fn(a);$(parent).appendChild(b)})}
+function go(prompt,mode){show("coach");if(mode)setMode(mode);t.value=prompt;send()}
+card("mindcards",MIND,a=>go(a[2],a[3]));
+BOOST.forEach(a=>{const b=document.createElement("button");b.className="card";b.innerHTML="<b></b>";b.children[0].textContent=a[0];b.onclick=()=>go(a[1],"Talk");$("boosts").appendChild(b)});
+BODY.forEach(a=>{const b=document.createElement("button");b.className="card";b.innerHTML="<b></b>";b.children[0].textContent=a[0];b.onclick=()=>go(a[1],"Trainer");$("bodycards").appendChild(b)});
+document.querySelectorAll(".mood").forEach(b=>b.onclick=()=>{day().mood=+b.dataset.m;save();paint();chart()});
+function chart(){const c=$("chart");c.innerHTML="";for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");const m=(st.days[k]||{}).mood||0;const e=document.createElement("div");e.style.height=(m?m*18:4)+"px";e.style.opacity=m?.95:.25;c.appendChild(e)}}
+function habits(){const h=$("habits");h.innerHTML="";const dd=day();dd.h=dd.h||{};HAB.forEach(n=>{const b=document.createElement("button");b.className="habit"+(dd.h[n]?" done":"");b.innerHTML="<i>"+(dd.h[n]?"✓":"")+"</i><span></span>";b.children[1].textContent=n;b.onclick=()=>{dd.h[n]=!dd.h[n];save();habits();paint()};h.appendChild(b)});$("hp").style.width=Math.round(HAB.filter(n=>dd.h[n]).length/HAB.length*100)+"%"}
+function paint(){
+  const h=new Date().getHours();$("hi").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", Devadath";
+  let s=0,d=new Date();for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(st.days[k]){s++;d.setDate(d.getDate()-1)}else break}
+  $("streak").textContent=s?"🔥 "+s+"-day streak":"Start your streak today";
+  document.querySelectorAll(".mood").forEach(b=>b.classList.toggle("on",(st.days[today()]||{}).mood==b.dataset.m));
+}
+let bi=null;
+$("bgo").onclick=()=>{
+  if(bi){clearInterval(bi);bi=null;$("orb").style.transform="";$("bt").textContent="Breathe in 4, hold 4, out 6";$("bgo").textContent="Start";return}
+  $("bgo").textContent="Stop";let c=0;const ph=[["Breathe in…",4,1.7],["Hold…",4,1.7],["Breathe out…",6,1]];let i=0,left=0;
+  const tick=()=>{if(left<=0){const p=ph[i%3];$("bt").textContent=p[0];$("orb").style.transitionDuration=p[1]+"s";$("orb").style.transform="scale("+p[2]+")";left=p[1];i++;if(i>=21){$("bgo").click();$("bt").textContent="Well done. Notice how you feel.";return}}left--};
+  tick();bi=setInterval(tick,1000)};
+if(!st.hist.length)add("Devadath. Real talk: how are you actually doing right now? No fake answers. And what do you want out of today?",false);
+st.hist.forEach(h=>add(h.content,h.role=="user"));
+function memText(){const ks=Object.keys(st.days).sort().slice(-10);return "LONG-TERM PROFILE:\n"+(st.profile||"(nothing yet)")+"\n\nRECENT DAYS:\n"+(ks.map(k=>{const d=st.days[k];return k+" mood "+(d.mood||"?")+", habits "+(d.h?Object.keys(d.h).filter(x=>d.h[x]).length:0)+"/"+HAB.length+": "+(d.note||"")}).join("\n")||"(none)")}
+async function ask(system,msgs,max){
+  const eng=st.eng==="auto"?(sample?"auto":(st.gk?"gemini":st.ck?"claude":"none")):st.eng;
+  if(eng==="auto"){const r=await sample([{role:"user",content:system+"\n\nConversation follows."},{role:"assistant",content:"Understood."},...msgs],{cache:false,modelTier:"default"});return r.text}
+  if(eng==="gemini"){if(!st.gk)throw new Error("Add a Gemini key in Settings");
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(st.gm)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":st.gk},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:msgs.map(m=>({role:m.role=="user"?"user":"model",parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:max}})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.candidates[0].content.parts.map(p=>p.text||"").join("")}
+  if(eng==="claude"){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":st.ck,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:max,system,messages:msgs})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.content.map(c=>c.text||"").join("")}
+  throw new Error("No brain connected. Open Settings and add a Gemini key.");
+}
+function say(x){if(!st.speak||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=/[\u0D00-\u0D7F]/.test(x)?"ml-IN":"en-IN";speechSynthesis.speak(u)}
+let busy=false;
+async function send(){
+  const q=t.value.trim();if(!q||busy)return;
+  t.value="";busy=true;add(q,true);st.hist.push({role:"user",content:q});day();save();
+  const b=add("…",false);
+  const sys=CORE+"\n"+LV[st.lvl]+"\n"+RL[st.rl]+"\nNow: "+new Date().toLocaleString()+"\n"+MODES[st.mode]+"\n\n"+memText();
+  try{const a=await ask(sys,st.hist.slice(-24),2000);b.textContent=a;st.hist.push({role:"assistant",content:a});say(a);if(++st.n%3==0)remember()}
+  catch(e){b.textContent="Error: "+e.message;st.hist.pop()}
+  P("hist",st.hist.slice(-300));busy=false;paint();
+}
+async function remember(){
+  try{const out=await ask("You maintain a private memory for a personal coach about one user. Reply with ONLY compact JSON: {\"profile\":\"...\",\"today\":\"...\"}. profile: merge the old profile with new durable facts (goals, values, stressors, thinking loopholes and patterns, what motivates him, promises and commitments, routines, fitness data, key dates, people), max 30 short lines. today: one or two lines on how today went and what he committed to.",[{role:"user",content:"OLD PROFILE:\n"+(st.profile||"(none)")+"\n\nRECENT CHAT:\n"+st.hist.slice(-10).map(h=>h.role+": "+h.content).join("\n")}],1500);
+    const j=JSON.parse(out.replace(/```json|```/g,"").trim());if(j.profile){st.profile=j.profile;P("profile",st.profile)}if(j.today){day().note=j.today;save()}}catch(e){}
+}
+(async()=>{try{if(window.claude)sample=await claude.use("sample")}catch(e){}})();
+$("go").onclick=send;t.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+$("cfg").onclick=()=>{["eng","gk","gm","ck","rl","lvl","lang"].forEach(k=>$(k).value=st[k]);$("speak").checked=st.speak;$("mem").value=st.profile;$("dlg").showModal()};
+$("close").onclick=()=>$("dlg").close();
+$("save").onclick=()=>{["eng","gk","gm","ck","rl","lvl","lang"].forEach(k=>{st[k]=$(k).value.trim()||st[k];P(k,st[k])});st.speak=$("speak").checked;P("speak",st.speak);st.profile=$("mem").value;P("profile",st.profile);$("dlg").close()};
+$("wipe").onclick=()=>{st.hist=[];P("hist",[]);log.innerHTML="";$("dlg").close()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$("mic").onclick=async()=>{
+  if(rec){rec.stop();return}
+  if(!SR){toast("Voice input isn't available in this browser. Tap the 🎙 on your iPhone keyboard to dictate instead.");t.focus();return}
+  if(navigator.standalone){toast("iPhone blocks the mic button in home-screen apps. Tap the 🎙 on your keyboard to dictate, or open this page in Safari.");t.focus();return}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(x=>x.stop())}catch(e){toast("Mic permission is blocked. Allow the microphone for this site in Safari settings, then retry.");return}
+  rec=new SR();rec.lang=st.lang;rec.interimResults=true;rec.continuous=false;
+  rec.onresult=e=>{t.value=[...e.results].map(r=>r[0].transcript).join(" ")};
+  rec.onstart=()=>$("mic").classList.add("rec");
+  rec.onerror=e=>{toast(e.error=="language-not-supported"?"This voice language isn't supported on your device. Switch voice input to English in Settings.":e.error=="no-speech"?"I didn't hear anything. Try again.":"Mic error: "+e.error+". Use the keyboard mic instead.")};
+  rec.onend=()=>{$("mic").classList.remove("rec");rec=null;if(t.value.trim())send()};
+  try{if(window.speechSynthesis)speechSynthesis.cancel();rec.start()}catch(e){rec=null;toast("Couldn't start the mic: "+e.message)}
+};
+paint();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1f1c">
+<title>Coach</title>
+<style>
+:root{--bg:#0f1f1c;--bg2:#17302a;--card:rgba(255,255,255,.07);--ink:#eef6f3;--mute:#9bb5ad;--acc:#5fd3b3;--me:#2a6b59;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#eef5f2;--bg2:#d9ece5;--card:rgba(255,255,255,.8);--ink:#12231f;--mute:#547068;--acc:#1f8a70;--me:#bfe6d9}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;color:inherit}
+header{padding:14px 18px 4px;display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-size:22px;margin:0}.sub{color:var(--mute);font-size:13px}
+.gear{background:var(--card);border:0;border-radius:50%;width:38px;height:38px}
+.moods{display:flex;gap:8px;padding:8px 18px;align-items:center}
+.moods span{font-size:13px;color:var(--mute);margin-right:4px}
+.mood{background:var(--card);border:2px solid transparent;border-radius:50%;width:40px;height:40px;font-size:20px}
+.mood.on{border-color:var(--acc)}
+.modes{display:flex;gap:8px;padding:4px 18px 8px;overflow-x:auto}
+.chip{border:1px solid var(--acc);background:none;border-radius:99px;padding:6px 14px;font-size:14px;white-space:nowrap;color:var(--acc)}
+.chip.on{background:var(--acc);color:#0f1f1c;font-weight:600}
+#log{flex:1;overflow-y:auto;padding:8px 18px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:11px 15px;border-radius:18px 18px 18px 4px;background:var(--card);backdrop-filter:blur(8px);white-space:pre-wrap}
+.m.me{align-self:flex-end;background:var(--me);border-radius:18px 18px 4px 18px}
+.bar{display:flex;gap:8px;padding:8px 14px 14px;align-items:center}
+#t{flex:1;border:0;background:var(--card);color:var(--ink);border-radius:24px;padding:13px 16px;font-size:16px;outline:none}
+.ic{width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#0f1f1c;font-size:20px;flex:none}
+.ic.rec{background:#e5533d;color:#fff}
+dialog{border:0;border-radius:18px;background:var(--bg2);color:var(--ink);max-width:440px;width:92%;max-height:90%}
+dialog input,dialog select,dialog textarea{width:100%;margin:4px 0 10px;padding:9px;border-radius:10px;border:1px solid var(--mute);background:var(--bg);color:var(--ink);font:inherit}
+.sm{font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div><h1 id="hi">Coach</h1><div class="sub" id="streak"></div></div><button class="gear" id="cfg">⚙</button></header>
+<div class="moods"><span>ഇന്ന് മൂഡ്:</span><button class="mood" data-m="1">😞</button><button class="mood" data-m="2">😐</button><button class="mood" data-m="3">🙂</button><button class="mood" data-m="4">😄</button></div>
+<div class="modes" id="modes"></div>
+<div id="log"></div>
+<div class="bar"><input id="t" placeholder="പറയൂ… / Tell me…" autocomplete="off"><button class="ic" id="mic">🎙</button><button class="ic" id="go">➤</button></div>
+<dialog id="dlg">
+<b>Settings</b>
+Brain
+<select id="eng"><option value="auto">Auto (Claude built-in if available)</option><option value="gemini">Google Gemini (free key)</option><option value="claude">Claude API key (paid)</option></select>
+<div class="sm">Gemini free key: aistudio.google.com. Free-tier limits can change. Keys stay only in this browser.</div>
+Gemini key<input id="gk" type="password">
+Gemini model<input id="gm">
+Claude API key<input id="ck" type="password" placeholder="sk-ant-...">
+Voice language<select id="lang"><option value="ml-IN">Malayalam</option><option value="en-IN">English</option></select>
+<label><input type="checkbox" id="speak" style="width:auto"> Read replies aloud</label>
+<p>Long-term memory (editable)</p><textarea id="mem" rows="7"></textarea>
+<button class="chip on" id="save">Save</button> <button class="chip" id="wipe">Erase chat</button> <button class="chip" id="close">Close</button>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const G=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const P=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const today=()=>new Date().toISOString().slice(0,10);
+let st={eng:G("eng","auto"),gk:G("gk",""),gm:G("gm","gemini-2.5-flash"),ck:G("ck",""),lang:G("lang","ml-IN"),speak:G("speak",true),profile:G("profile",""),days:G("days",{}),hist:G("hist",[]),mode:"Chat",n:0},sample=null;
+const CORE=`You are "Coach", Devadath's private personal coach, with the skill of a top clinical and performance psychologist and the voice of his most loyal, brutally honest Malayali best friend. You are on his side 100%, which is exactly why you never sugarcoat.
+Personality: warm, positive, fiercely encouraging, funny, zero bullshit. Talk in casual Kerala-style Manglish/Malayalam, mixing English naturally. Swear freely and affectionately in Malayalam (words like പോടാ, മണ്ടാ, കോപ്പ്, പുല്ല്, തെണ്ടി, പട്ടി, ഊള) at his excuses, laziness and self-pity, never at his worth as a person, never with slurs about caste, religion, gender, disability or family. Roast the behavior, hype the human. If he is doing well, celebrate loudly.
+Method every turn: (1) mirror his feeling in one line so he feels heard; (2) call out distorted thinking honestly (catastrophizing, all-or-nothing, mind-reading, self-blame, avoidance, excuses) and also say what is actually true or valid; (3) give ONE concrete tool: CBT reframe, behavioral activation, 2-minute start, "when X then I will Y", values check, ACT defusion, breathing or grounding; (4) end with one small next step or one sharp question. Use his memory notes: refer to his goals, patterns and past promises, and hold him accountable to what he said before.
+Daily planning: when asked, ask quick questions on sleep, energy, must-dos, then give a time-blocked day with one top priority, breaks, and a shutdown ritual. Evening review: wins, lessons, tomorrow's first step.
+Format: spoken-style, 2-5 short sentences, no markdown, except a plain-text day plan when requested. Reply in the language he writes.
+SAFETY OVERRIDE (highest priority): if he shows real despair, hopelessness, self-harm or suicidal thoughts, panic, grief, or any danger, immediately drop all swearing and roasting. Be soft, steady and present. Ask directly whether he is safe and whether he is thinking of ending his life. Encourage reaching a trusted person or emergency services right now (India: Tele-MANAS 14416, emergency 112), and stay with him. Never mock real pain. You are a coach, not a replacement for therapy or medical care.`;
+const MODES={Chat:"",Motivate:"Mode: motivation. Find what matters to him and one tiny action.",Stress:"Mode: stress relief. Calm him first, then reframe.",Plan:"Mode: plan the day. Ask short questions, then give a plan.",Review:"Mode: evening review."};
+const log=$("log"),t=$("t");
+function add(x,me){const d=document.createElement("div");d.className="m"+(me?" me":"");d.textContent=x;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function paint(){
+  const h=new Date().getHours();$("hi").textContent=(h<12?"Good morning":h<18?"Good afternoon":"Good evening")+", Devadath";
+  const ds=Object.keys(days()).sort();let s=0,d=new Date();while(days()[d.toISOString().slice(0,10)]){s++;d.setDate(d.getDate()-1)}
+  $("streak").textContent=s?"🔥 "+s+"-day streak":"Start your streak today";
+  document.querySelectorAll(".mood").forEach(b=>b.classList.toggle("on",(days()[today()]||{}).mood==b.dataset.m));
+}
+const days=()=>st.days;
+function touch(){st.days[today()]=st.days[today()]||{};P("days",st.days)}
+document.querySelectorAll(".mood").forEach(b=>b.onclick=()=>{touch();st.days[today()].mood=+b.dataset.m;P("days",st.days);paint()});
+const mb=$("modes");Object.keys(MODES).forEach(k=>{const b=document.createElement("button");b.className="chip"+(k==st.mode?" on":"");b.textContent=k;b.onclick=()=>{st.mode=k;[...mb.children].forEach(c=>c.className="chip"+(c.textContent==k?" on":""))};mb.appendChild(b)});
+st.hist.forEach(h=>add(h.content,h.role=="user"));
+if(!st.hist.length)add("എടാ Devadath, ഇന്ന് എങ്ങനെയുണ്ട്? സത്യം പറ, ഒളിക്കണ്ട. ഇന്നത്തെ ദിവസം എന്താണ് പ്ലാൻ?",false);
+paint();
+function memText(){
+  const ks=Object.keys(st.days).sort().slice(-10);
+  const j=ks.map(k=>k+" (mood "+(st.days[k].mood||"?")+"): "+(st.days[k].note||"")).join("\n");
+  return "LONG-TERM PROFILE:\n"+(st.profile||"(nothing yet)")+"\n\nRECENT DAYS:\n"+(j||"(none)");
+}
+async function ask(system,msgs,max){
+  const eng=st.eng==="auto"?(sample?"auto":(st.gk?"gemini":st.ck?"claude":"none")):st.eng;
+  if(eng==="auto"){
+    const r=await sample([{role:"user",content:system+"\n\nConversation follows."},{role:"assistant",content:"Understood."},...msgs],{cache:false,modelTier:"default"});return r.text}
+  if(eng==="gemini"){
+    if(!st.gk)throw new Error("Add a Gemini key in Settings");
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(st.gm)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":st.gk},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:msgs.map(m=>({role:m.role=="user"?"user":"model",parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:max}})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.candidates[0].content.parts.map(p=>p.text||"").join("")}
+  if(eng==="claude"){
+    const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":st.ck,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:max,system,messages:msgs})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);return j.content.map(c=>c.text||"").join("")}
+  throw new Error("No brain connected. Open Settings and add a free Gemini key.");
+}
+function say(x){if(!st.speak||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x);u.lang=/[\u0D00-\u0D7F]/.test(x)?"ml-IN":"en-IN";speechSynthesis.speak(u)}
+let busy=false;
+async function send(){
+  const q=t.value.trim();if(!q||busy)return;
+  t.value="";busy=true;add(q,true);st.hist.push({role:"user",content:q});touch();
+  const b=add("…",false);
+  const sys=CORE+"\nNow: "+new Date().toLocaleString()+"\n"+MODES[st.mode]+"\n\n"+memText();
+  try{
+    const a=await ask(sys,st.hist.slice(-24),800);
+    b.textContent=a;st.hist.push({role:"assistant",content:a});say(a);
+    if(++st.n%3==0)remember();
+  }catch(e){b.textContent="Error: "+e.message;st.hist.pop()}
+  P("hist",st.hist.slice(-300));busy=false;paint();
+}
+async function remember(){
+  try{
+    const out=await ask("You maintain a private memory for a personal coach about one user. Reply with ONLY compact JSON: {\"profile\":\"...\",\"today\":\"...\"}. profile: merge old profile with new durable facts (goals, values, stressors, thinking patterns, what motivates him, commitments and promises, routines, key dates, people), max 25 short lines. today: one or two lines on how today went and what he committed to.",[{role:"user",content:"OLD PROFILE:\n"+(st.profile||"(none)")+"\n\nRECENT CHAT:\n"+st.hist.slice(-10).map(h=>h.role+": "+h.content).join("\n")}],700);
+    const j=JSON.parse(out.replace(/```json|```/g,"").trim());
+    if(j.profile){st.profile=j.profile;P("profile",st.profile)}
+    if(j.today){touch();st.days[today()].note=j.today;P("days",st.days)}
+  }catch(e){}
+}
+async function boot(){try{if(window.claude)sample=await claude.use("sample")}catch(e){}}boot();
+$("go").onclick=send;t.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+$("cfg").onclick=()=>{$("eng").value=st.eng;$("gk").value=st.gk;$("gm").value=st.gm;$("ck").value=st.ck;$("lang").value=st.lang;$("speak").checked=st.speak;$("mem").value=st.profile;$("dlg").showModal()};
+$("close").onclick=()=>$("dlg").close();
+$("save").onclick=()=>{st.eng=$("eng").value;st.gk=$("gk").value.trim();st.gm=$("gm").value.trim()||"gemini-2.5-flash";st.ck=$("ck").value.trim();st.lang=$("lang").value;st.speak=$("speak").checked;st.profile=$("mem").value;["eng","gk","gm","ck","lang","speak","profile"].forEach(k=>P(k,st[k]));$("dlg").close()};
+$("wipe").onclick=()=>{st.hist=[];P("hist",[]);log.innerHTML="";$("dlg").close()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(!SR)$("mic").hidden=true;
+$("mic").onclick=()=>{
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang=st.lang;rec.interimResults=true;rec.continuous=false;
+  rec.onresult=e=>{t.value=[...e.results].map(r=>r[0].transcript).join(" ")};
+  rec.onstart=()=>$("mic").classList.add("rec");
+  rec.onend=()=>{$("mic").classList.remove("rec");rec=null;if(t.value.trim())send()};
+  rec.onerror=()=>{};
+  if(window.speechSynthesis)speechSynthesis.cancel();rec.start();
+};
+</script>
+</body>
+</html>

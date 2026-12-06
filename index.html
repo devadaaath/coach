@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Coach">
+<meta name="theme-color" content="#c9d3ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14103a" media="(prefers-color-scheme: dark)">
+<title>Coach</title>
+<style>
+:root{--bg:linear-gradient(160deg,#c3cffb,#d8c4f4 50%,#b5c6fb);--g:rgba(255,255,255,.38);--gb:rgba(255,255,255,.6);--ink:#1e1b4d;--mute:#5f5c93;--ac:linear-gradient(135deg,#7b6cf0,#b57cf5);--ac1:#7b6cf0;--sh:0 10px 40px rgba(70,60,160,.18);--bad:#e5533d}
+@media (prefers-color-scheme:dark){:root{--bg:linear-gradient(160deg,#120e33,#1e1653 50%,#2b1a63);--g:rgba(255,255,255,.08);--gb:rgba(255,255,255,.16);--ink:#f2f0ff;--mute:#a8a4d9;--sh:0 10px 40px rgba(0,0,0,.35)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Roboto,"Noto Sans Malayalam",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}button{border:0;cursor:pointer;background:none}
+body::before,body::after{content:"";position:fixed;width:70vmax;height:70vmax;border-radius:50%;filter:blur(70px);opacity:.45;pointer-events:none;z-index:0}
+body::before{background:#ff9fe0;left:-35vmax;top:-30vmax;animation:fl 14s ease-in-out infinite alternate}
+body::after{background:#6ea8ff;right:-35vmax;bottom:-30vmax;animation:fl 17s ease-in-out infinite alternate-reverse}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.glass{background:var(--g);border:1px solid var(--gb);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border-radius:26px;box-shadow:var(--sh)}
+.scr{position:fixed;inset:0;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 120px;display:none;z-index:1;max-width:560px;margin:0 auto}
+.scr.on{display:block;animation:vin .45s ease}
+@keyframes vin{from{opacity:0;transform:translateY(16px)}}
+h1{font-size:28px;margin:0;line-height:1.1}h2{margin:0;font-size:22px;line-height:1.2}h3{margin:0;font-size:17px}
+.sm{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center}.sb{display:flex;justify-content:space-between;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.gbtn{width:42px;height:42px;border-radius:50%;background:var(--g);border:1px solid var(--gb);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;place-items:center;font-size:18px;flex:none}
+.gbtn:active,.cat:active,.card:active,.cb:active,.play:active{transform:scale(.9)}
+.gbtn,.cat,.card,.cb,.play{transition:transform .15s}
+.search{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;margin-bottom:16px;border-radius:20px}
+.search input{flex:1;background:none;border:0;outline:0;min-width:0}
+.hero{position:relative;overflow:hidden;padding:20px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,rgba(255,140,210,.55),rgba(110,110,255,.55));margin-bottom:6px}
+.hero h2{font-size:30px;max-width:60%}
+.hero .ring{position:absolute;right:22px;top:26px;width:110px;height:110px;border-radius:50%;border:3px solid rgba(255,255,255,.75);box-shadow:0 0 40px rgba(255,255,255,.55),inset 0 0 30px rgba(255,255,255,.4);animation:breath 4s ease-in-out infinite}
+.hero .ring::after{content:"";position:absolute;inset:26px;border-radius:50%;background:conic-gradient(#fff,#ffb3ea,#9ec1ff,#fff);opacity:.8;animation:spin 7s linear infinite}
+@keyframes breath{50%{transform:scale(1.1)}}@keyframes spin{to{transform:rotate(360deg)}}
+.play{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.7);font-size:18px;display:grid;place-items:center;color:#fff}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}.sec a{font-size:13px;color:var(--mute)}
+.cats{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 6px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;flex:none}
+.cat span{width:58px;height:58px;border-radius:50%;background:var(--g);border:1px solid var(--gb);display:grid;place-items:center;font-size:24px;box-shadow:var(--sh)}
+.item{display:flex;align-items:center;gap:12px;padding:10px;margin-bottom:10px;border-radius:20px;animation:vin .4s both}
+.item .th{width:48px;height:48px;border-radius:14px;background:var(--ac);display:grid;place-items:center;font-size:22px;flex:none}
+.item .tx{flex:1;min-width:0}.item b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp{width:38px;height:38px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{padding:14px;text-align:left;display:flex;flex-direction:column;gap:4px;border-radius:20px;animation:vin .5s both}
+.card b{font-size:15px}.card span{font-size:12.5px;color:var(--mute)}
+.moods{display:flex;gap:10px}.mood{flex:1;height:54px;border-radius:16px;font-size:26px;background:var(--g);border:2px solid transparent}.mood.on{border-color:var(--ac1);animation:bnc .5s}
+@keyframes bnc{40%{transform:scale(1.25)}}
+.chart{display:flex;gap:8px;align-items:flex-end;height:96px;padding:12px;border-radius:20px}
+.chart div{flex:1;background:var(--ac);border-radius:6px 6px 0 0;min-height:4px;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes grow{from{transform:scaleY(0)}}
+.habit{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:8px;border-radius:16px;width:100%;text-align:left}
+.habit i{width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-style:normal;font-size:14px;color:#fff}
+.habit.done i{background:var(--ac);border-color:transparent;animation:bnc .4s}
+.prog{height:8px;border-radius:9px;background:var(--g);overflow:hidden;margin:6px 0 12px}.prog div{height:100%;width:0;background:var(--ac);transition:width .4s}
+.breath{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px}
+#borb{width:100px;height:100px;border-radius:50%;background:conic-gradient(#7b6cf0,#f08ad6,#6ec8ff,#7b6cf0);transition:transform 4s ease-in-out;box-shadow:0 0 40px rgba(150,120,255,.6)}
+.chip{border-radius:99px;padding:9px 18px;background:var(--ac);color:#fff;font-weight:600}.chip.o{background:var(--g);border:1px solid var(--gb);color:var(--ink)}
+label.f{display:block;font-size:13px;color:var(--mute);margin-top:12px}
+.in{width:100%;margin-top:4px;padding:11px 12px;border-radius:14px;background:var(--g);border:1px solid var(--gb);outline:0}
+textarea.in{min-height:130px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:calc(100% - 28px);max-width:520px;display:flex;padding:7px;z-index:20;border-radius:30px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0;border-radius:24px;font-size:11px;color:var(--mute);transition:all .3s}
+nav button b{font-size:21px;font-weight:400}nav button.on{background:var(--ac);color:#fff;box-shadow:0 6px 20px rgba(123,108,240,.5)}
+#sess{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 18px calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateY(105%);transition:transform .5s cubic-bezier(.2,.9,.3,1);max-width:560px;margin:0 auto}
+#sess.open{transform:none}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px}.stitle{text-align:center;line-height:1.2}
+.art{position:relative;height:27vh;min-height:150px;flex:none;overflow:hidden;background:linear-gradient(135deg,rgba(255,140,210,.5),rgba(100,110,255,.5));border-radius:30px}
+#orb{position:absolute;inset:0;display:grid;place-items:center}
+#orb::before{content:"";width:42%;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 0deg,#7b6cf0,#f08ad6,#6ec8ff,#fff,#7b6cf0);box-shadow:0 0 60px rgba(255,255,255,.7);animation:spin 9s linear infinite}
+#orb i{position:absolute;width:42%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.7);opacity:0}
+#orb.l i,#orb.s i{animation:rg 2s infinite}#orb i:nth-child(2){animation-delay:.65s}#orb i:nth-child(3){animation-delay:1.3s}
+@keyframes rg{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.3);opacity:0}}
+#orb.t::before{animation-duration:1.4s}#orb.s{animation:bt .7s ease-in-out infinite alternate}@keyframes bt{to{transform:scale(1.1)}}
+.meta{display:flex;justify-content:space-between;align-items:center;padding:12px 2px 6px}
+#heart.on{color:#ff4d8d;animation:bnc .5s}
+#thread{flex:1;min-height:0;overflow-y:auto;padding:4px 2px;display:flex;flex-direction:column;gap:12px}
+.c{font-size:18px;line-height:1.55;white-space:pre-wrap;animation:pop .4s cubic-bezier(.2,.9,.3,1.2)}
+.u{align-self:flex-end;max-width:82%;padding:8px 14px;border-radius:18px;background:var(--g);border:1px solid var(--gb);color:var(--mute);font-size:15px;animation:pop .35s}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}}
+.typing{display:flex;gap:6px;padding:8px 0}.typing i{width:9px;height:9px;border-radius:50%;background:var(--ac1);animation:bd 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bd{0%,100%{transform:none;opacity:.4}40%{transform:translateY(-7px);opacity:1}}
+.eq{display:flex;gap:3px;align-items:center;justify-content:center;height:26px;flex:none}
+.eq i{width:3px;height:5px;border-radius:2px;background:var(--ac1);opacity:.5;transition:opacity .3s}
+body.talk .eq i,#orb.l~* .eq i{opacity:1}
+body.talk .eq i{animation:eq .8s infinite ease-in-out}
+.eq i:nth-child(3n){animation-delay:.15s!important}.eq i:nth-child(3n+1){animation-delay:.3s!important}
+@keyframes eq{50%{height:24px}}
+.ctl{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 10px;flex:none}
+.cb{width:48px;height:48px;border-radius:50%;font-size:21px;display:grid;place-items:center}
+#live{width:78px;height:78px;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;display:grid;place-items:center;box-shadow:0 10px 30px rgba(123,108,240,.55);transition:transform .15s}
+#live.rec{background:linear-gradient(135deg,#ff6a6a,#e5533d);animation:bt 1s infinite alternate}
+.strip{display:flex;justify-content:space-around;padding:12px;flex:none;border-radius:22px}
+#ibar{display:none;gap:8px;padding:8px;margin-bottom:10px;flex:none}#ibar.show{display:flex;animation:vin .3s}
+#ibar input{flex:1;background:none;border:0;outline:0;padding:6px 10px}
+#hear{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ac);color:#fff;font-weight:700;border-radius:99px;padding:12px 22px;display:none;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.35);animation:hp 1.4s infinite}
+#hear.show{display:block}@keyframes hp{50%{transform:translateX(-50%) scale(1.07)}}
+#toast{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 12px);padding:12px 14px;border-radius:16px;font-size:14px;display:none;z-index:70;max-width:520px;margin:0 auto;animation:vin .3s}
+.cf{position:fixed;top:-30px;font-size:22px;z-index:80;pointer-events:none;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="s-home">
+<div class="top"><div><div class="sm" id="gr">Good morning</div><h1>Devadath 👋</h1></div><div class="row"><button class="gbtn" data-tab="explore" title="Streak">🔥</button><button class="gbtn" data-tab="me">⚙</button></div></div>
+<div class="search glass"><span>💬</span><input id="hq" placeholder="ഇപ്പോൾ എന്താണ് മനസ്സിൽ?" autocomplete="off"><button class="pp" id="hsend">➤</button></div>
+<div class="hero glass"><div class="ring"></div><div><div class="sm" style="color:#fff">Today's focus</div><h2 id="focus" style="color:#fff">Win the day</h2></div><div class="sb"><div class="sm" id="streak" style="color:#fff"></div><button class="play" id="hplay">▶</button></div></div>
+<div class="sec"><h3>Categories</h3></div><div class="cats" id="cats"></div>
+<div class="sec"><h3>Recent chats</h3><a data-tab="lib">See all</a></div><div id="recent"></div>
+</section>
+
+<section class="scr" id="s-explore">
+<div class="top"><h1>Explore</h1></div>
+<div class="sec" style="margin-top:0"><h3>Mind training</h3></div><div class="grid" id="mind"></div>
+<div class="sec"><h3>How are you right now?</h3></div>
+<div class="moods"><button class="mood" data-m="1">😞</button><button class="mood" data-m="2">😕</button><button class="mood" data-m="3">😐</button><button class="mood" data-m="4">🙂</button><button class="mood" data-m="5">😄</button></div>
+<div class="sec"><h3>Last 7 days</h3></div><div class="chart glass" id="chart"></div>
+<div class="sec"><h3>Boost me</h3></div><div class="grid" id="boost"></div>
+<div class="sec"><h3>Calm in 60 seconds</h3></div>
+<div class="breath glass"><div id="borb"></div><div id="bt" class="sm">Breathe in 4, hold 4, out 6</div><button class="chip" id="bgo">Start</button></div>
+<div class="sec"><h3>Today's habits</h3></div><div class="prog"><div id="hp"></div></div><div id="habits"></div>
+<div class="sec"><h3>Personal trainer</h3></div><div class="grid" id="body"></div>
+</section>
+
+<section class="scr" id="s-lib">
+<div class="top"><h1>My Library</h1><button class="gbtn" id="libnew">＋</button></div>
+<div id="liblist"></div>
+</section>
+
+<section class="scr" id="s-me">
+<div class="top"><h1>Settings</h1></div>
+<p class="sm">Keys and memory stay only in this browser.</p>
+<label class="f">Brain</label><select class="in" id="eng"><option value="auto">Auto</option><option value="gemini">Google Gemini (free key)</option><option value="claude">Claude API key (paid)</option></select>
+<label class="f">Gemini key</label><input class="in" id="gk" type="password">
+<label class="f">Gemini model</label><input class="in" id="gm">
+<label class="f">Claude API key</label><input class="in" id="ck" type="password" placeholder="sk-ant-...">
+<label class="f">Reply language</label><select class="in" id="rl"><option value="ml">മലയാളം (Malayalam script)</option><option value="en">English</option><option value="auto">Match me</option></select>
+<label class="f">Intensity</label><select class="in" id="lvl"><option value="1">Gentle</option><option value="2">Real</option><option value="3">Savage (best friend, heavy swearing)</option></select>
+<label class="f">Voice input language</label><select class="in" id="lang"><option value="ml-IN">Malayalam</option><option value="en-IN">English</option></select>
+<label class="f">Voice engine</label><select class="in" id="vq"><option value="device">Device voice (unlimited)</option><option value="gemini">Gemini voice (free tier ~10 replies/day)</option></select>
+<label class="f">Device voice</label><select class="in" id="dv"></select>
+<label class="f">Speed</label><input class="in" id="dr" type="range" min="0.8" max="1.25" step="0.05">
+<label class="f">Gemini voice</label><select class="in" id="vn"><option>Kore</option><option>Puck</option><option>Charon</option><option>Aoede</option><option>Fenrir</option><option>Orus</option><option>Zephyr</option><option>Leda</option></select>
+<label class="f">Voice model</label><input class="in" id="tm">
+<label class="f">Long-term memory (editable)</label><textarea class="in" id="mem"></textarea>
+<div class="row" style="margin-top:16px"><button class="chip" id="save">Save</button><button class="chip o" id="wipe">Erase all chats</button></div>
+</section>
+
+<nav class="glass" id="nav"><button class="on" data-tab="home"><b>🏠</b>Home</button><button data-tab="explore"><b>🧭</b>Explore</button><button data-tab="lib"><b>📚</b>Library</button><button data-tab="me"><b>⚙️</b>Settings</button></nav>
+
+<section id="sess">
+<div class="sbar"><button class="gbtn" id="sdown">⌄</button><div class="stitle"><b>Coach</b><div class="sm" id="smode">Talk</div></div><button class="gbtn" id="snew" title="New chat">＋</button></div>
+<div class="art glass"><div id="orb"><i></i><i></i><i></i></div></div>
+<div class="meta"><div><h2>Devadath's Coach</h2><div class="sm" id="sst">Tap the mic and talk</div></div><button class="gbtn" id="heart">♡</button></div>
+<div id="thread"></div>
+<div class="eq" id="eq"></div>
+<div id="ibar" class="glass"><input id="t" placeholder="ടൈപ്പ് ചെയ്യൂ…" autocomplete="off"><button class="pp" id="go">➤</button></div>
+<div class="ctl"><button class="cb" id="cnew">📝</button><button class="cb" id="ckey">⌨️</button><button id="live">🎙</button><button class="cb" id="crep">🔁</button><button class="cb" id="cspk">🔊</button></div>
+<div class="strip glass"><button class="cb" id="sint" title="Intensity">🔥</button><button class="cb" id="smd" title="Mode">🎭</button><button class="cb" id="sset" title="Settings">⚙️</button></div>
+</section>
+
+<button id="hear">🔊 Tap to hear the reply</button><div id="toast" class="glass"></div>
+
+<script>
+const $=i=>document.getElementById(i);
+const G=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const P=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today=()=>dk(new Date());
+const hl=document.createElement("label");hl.style.cssText="position:fixed;left:-99px;top:-99px;opacity:0;pointer-events:none";hl.innerHTML='<input type="checkbox" switch>';document.body.appendChild(hl);
+function haptic(p){try{if(navigator.vibrate){navigator.vibrate(p||10);return}hl.click()}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("button,.card,.cat,.item"))haptic(8)},true);
+const D={eng:"auto",gk:"",gm:"gemini-3.5-flash-lite",ck:"",rl:"ml",lvl:"3",lang:"ml-IN",vq:"device",vn:"Kore",tm:"gemini-3.1-flash-tts-preview",dv:"auto",dr:"1"};
+const KEY={rl:"rl2",lang:"lg2"};
+let st={};for(const k in D)st[k]=G(KEY[k]||k,D[k]);
+Object.assign(st,{speak:G("sp3",true),tq:G("tq",""),profile:G("profile",""),days:G("days",{}),n:0});
+let sample=null,chats=G("chats2",[]),cur=null,busy=false,von=false,vrec=null;
+const MIC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const CORE=`You are "Coach", Devadath's private elite mind coach: the combined skill of a top clinical psychologist, CBT/ACT therapist, performance psychologist, habit scientist and certified personal trainer. You know every human loophole: cognitive biases, defense mechanisms, emotional reasoning, self-deception, procrastination loops, avoidance, and how to train attention, emotion and willpower. You are 100% on his side, which is why you never sugarcoat. You help with everything: feelings, decisions, relationships, work, money, fitness, sleep, habits, daily planning.
+Think silently first: what is he really feeling, what is the underlying belief, which loophole is at work, what is the single most useful move. Then answer.
+Every turn: (1) mirror his feeling in one short line so he feels heard; (2) name the specific loophole in his thinking plainly, and say what is valid in it; (3) give ONE concrete tool or drill (reframe, behavioral activation, 2-minute start, if-then plan, premortem, values check, defusion, breathing); (4) end with one small action or one sharp question. Use his memory: refer to his goals, patterns and past promises and hold him accountable. Celebrate real wins with specifics, never fake praise.
+Personal trainer: before programming ask level, goal, equipment, time and injuries. Give exercises with sets x reps and rest, progression, basic nutrition, sleep and recovery. Stay safe: no extreme diets, no training through pain, suggest a doctor for medical issues.
+Format: spoken style, 3-6 short sentences, plain text, no markdown symbols or emojis. Short numbered lines only for plans, workouts and drills.
+SAFETY OVERRIDE (top priority): if he shows real despair, hopelessness, self-harm or suicidal thoughts, panic, grief or danger, immediately drop all swearing and roasting, be soft and steady, ask directly if he is safe and thinking of ending his life, encourage reaching a trusted person or emergency services now (India: Tele-MANAS 14416, emergency 112), and stay with him. You are a coach, not a replacement for therapy or medical care.`;
+const LV={1:"Tone: gentle, warm, encouraging. No swearing.",2:"Tone: direct, friendly, funny. Occasional light slang.",3:"Tone: savage loyal best friend. Swear freely in Malayalam (കോപ്പ്, പുല്ല്, തെണ്ടി, പട്ടി, ഊള) every few sentences, aimed at his excuses and behavior, never at his worth, never slurs about caste, religion, gender, disability or family. Celebrate wins loudly."};
+const RL={ml:"LANGUAGE: reply ONLY in Malayalam script (മലയാളം ലിപി), natural spoken Kerala Malayalam like a close friend, short sentences. Write common English words in Malayalam script too (സ്ട്രെസ്, ഗോൾ, വർക്കൗട്ട്). NEVER write Malayalam in English letters (no Manglish).",en:"LANGUAGE: reply in clear natural English.",auto:"LANGUAGE: reply in the language he writes; if Malayalam, use Malayalam script only, never English letters."};
+const MODES={Talk:"",Analyse:"Mode: ANALYSE. Dissect what he tells you: facts vs interpretation, biases, hidden motives, blind spots, then the smartest next move.",Plan:"Mode: PLAN THE DAY. Ask quick questions on sleep, energy, must-dos, then give a time-blocked day with one top priority, breaks and a shutdown ritual.",Trainer:"Mode: PERSONAL TRAINER.",Review:"Mode: EVENING REVIEW: wins, lessons, what he avoided, tomorrow's first step."};
+const EMO={Talk:"💬",Analyse:"🔍",Plan:"📅",Trainer:"💪",Review:"🌙"};
+const CATS=[["💬","Talk","Talk",""],["🔍","Analyse","Analyse",""],["📅","Plan","Plan","Plan my day. Ask me quick questions first."],["💪","Trainer","Trainer","Build my personal training plan. First ask my level, goal, equipment, time per day and injuries."],["🌙","Review","Review","Run my evening review."],["🧘","Calm","Talk","I am stressed. Calm me down step by step with grounding and a reframe."]];
+const MIND=[["🔍 Blind-Spot Scan","Expose biases in your thinking","Run a blind-spot scan on me. Ask me to describe a situation or belief, then expose the specific biases and loopholes and give me a sharper way to see it.","Analyse"],["🔁 Thought Reframe","Break a negative loop","Train me on reframing. Ask for the negative thought I am stuck on, challenge it with evidence, and help me rewrite it.","Talk"],["🏋 Mind Gym","Today's 5-minute drill","Give me today's 5-minute mental training drill: one attention exercise, one emotional-control exercise, one thinking-quality question. Then check my answers.","Talk"],["⚖ Decision Clinic","Think clearly, decide","Run a decision clinic. Ask me my decision, list the biases at play, do a premortem and give a recommendation.","Analyse"],["🧗 Fear Breaker","Build an exposure ladder","Help me break a fear or avoidance. Ask what I avoid, then build a small step-by-step exposure ladder.","Talk"],["🪞 Truth Mirror","Hear what you avoid","Be my truth mirror. Ask me 3 sharp questions, then tell me honestly what I am avoiding or lying to myself about.","Analyse"]];
+const BOOST=[["🔥 Hype me","Hype me up using my real strengths and past wins, with specifics."],["😮‍💨 Calm me","I am stressed. Calm me down with grounding and a reframe."],["🙏 Gratitude","Lead me through a quick gratitude and wins exercise, one question at a time."],["😂 Lighten up","Cheer me up with humor and a playful roast of my overthinking, then one small happy action."]];
+const BODY=[["📋 My plan","Build my personal training plan. First ask my level, goal, equipment, time per day and injuries."],["⚡ 20-min workout","Give me a 20-minute home workout for today with sets, reps and rest."],["🥗 Diet basics","Give me simple, safe nutrition basics for my goal. Ask my goal and food habits first."],["😴 Sleep reset","Fix my sleep. Ask my current routine, then give a simple 7-day reset."]];
+const HAB=["Workout","Water (2.5L+)","Walk 20 min","Sleep 7h+","Meditate 5 min","No junk food"];
+const toast=x=>{const e=$("toast");e.textContent=x;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",4500)};
+const day=()=>(st.days[today()]=st.days[today()]||{});
+const sd=()=>P("days",st.days);
+const persist=()=>P("chats2",chats.slice(0,40).map(c=>({...c,msgs:c.msgs.slice(-80)})));
+
+/* ---------- voice output ---------- */
+function ostate(c){$("orb").className=c||"";$("sst").textContent=({l:"Listening…",t:"Thinking…",s:"Speaking…"})[c]||"Tap the mic and talk"}
+function wave(on){document.body.classList.toggle("talk",!!on);if(on)ostate("s");else if(!von&&!busy)ostate("");else if(von&&vrec)ostate("l")}
+function showHear(on){$("hear").classList.toggle("show",!!on)}
+let AC=null,ul=false;
+const actx=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
+const TC=new Map();
+async function ttsFetch(text){
+  if(TC.has(text))return TC.get(text);
+  const style=st.lvl==="3"?"Say like a loyal, blunt, high-energy best friend: ":"Say warmly, calmly and confidently, like a trusted coach: ";
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(st.tm)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":st.gk},body:JSON.stringify({contents:[{parts:[{text:style+text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:st.vn}}}}})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);
+  const part=j.candidates[0].content.parts.find(p=>p.inlineData);if(!part)throw new Error("No audio returned");
+  const bin=atob(part.inlineData.data),n=bin.length>>1,f=new Float32Array(n);
+  for(let i=0;i<n;i++){let v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);if(v>=32768)v-=65536;f[i]=v/32768}
+  const buf=actx().createBuffer(1,n,24000);buf.copyToChannel(f,0);TC.set(text,buf);return buf;
+}
+const playBuf=buf=>new Promise(res=>{const c=actx(),s=c.createBufferSource();s.buffer=buf;s.connect(c.destination);s.onended=res;SPK.src=s;s.start()});
+const useG=()=>st.vq==="gemini"&&!!st.gk&&!SPK.gfail&&st.tq!==today();
+function pickVoice(lg){const vs=speechSynthesis.getVoices();
+  if(lg.startsWith("en")&&st.dv!=="auto"){const c=vs.find(v=>v.name===st.dv);if(c)return c}
+  const sc=v=>(/premium/i.test(v.name)?3:/enhanced|siri/i.test(v.name)?2:0)+(v.lang.replace("_","-")===lg?1:0);
+  const pool=vs.filter(v=>v.lang.startsWith(lg.slice(0,2)));pool.sort((a,b)=>sc(b)-sc(a));return pool[0]||null}
+function fillVoices(){const d=$("dv");const vs=window.speechSynthesis?speechSynthesis.getVoices().filter(v=>/^(en|ml|hi)/.test(v.lang)):[];d.innerHTML="<option value='auto'>Auto (best available)</option>"+vs.map(v=>"<option value=\""+v.name+"\">"+v.name+" ("+v.lang+")</option>").join("");d.value=st.dv}
+function unlockAudio(){try{if(window.AudioContext||window.webkitAudioContext)actx().resume()}catch(e){}try{if(ul)return;ul=true;if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=").play().catch(()=>{})}catch(e){}}
+["touchend","pointerdown","keydown","click"].forEach(ev=>document.addEventListener(ev,unlockAudio,{passive:true}));
+const SPK={q:[],sp:0,busy:false,cb:null,stuck:null,ft:null,cur:0,id:0,buf:"",pre:new Map(),src:null,gfail:false,warned:false,mlw:false,
+ clean(x){return x.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").replace(/[*_#`]/g,"").replace(/\s+/g," ").trim()},
+ feed(full,fin){const rest=full.slice(this.sp);let m,end=0;const re=/(?:[^.!?\n।]|\.(?=\S))+[.!?\n।]+["')\]]*(?=\s)\s*/g;
+  while((m=re.exec(rest))){this.add(m[0]);end=re.lastIndex}this.sp+=end;
+  if(fin&&this.sp<full.length){this.add(full.slice(this.sp));this.sp=full.length}if(fin)this.flush()},
+ add(x){if(useG()){this.buf+=" "+x;if(this.buf.length>=900)this.flush()}else this.push(x)},
+ flush(){const b=this.buf.trim();this.buf="";if(b)this.push(b)},
+ push(x){x=this.clean(x);if(!x)return;const lim=useG()?900:170;
+  while(x.length>lim){let k=x.lastIndexOf(".",lim);if(k<40)k=x.lastIndexOf(",",lim);if(k<40)k=x.lastIndexOf(" ",lim);if(k<40)k=lim;this.q.push(x.slice(0,k+1).trim());x=x.slice(k+1).trim()}
+  if(x)this.q.push(x);if(useG())this.q.forEach(t=>this.prefetch(t));this.pump()},
+ prefetch(t){if(!this.pre.has(t))this.pre.set(t,ttsFetch(t).catch(e=>{if(/quota|per day|exceeded|429/i.test(String(e.message))){st.tq=today();P("tq",st.tq)}return{err:e}}))},
+ fin(id){if(this.cur!==id)return;this.busy=false;this.cur=0;if(this.q.length)this.pump();else{wave(false);this.check()}},
+ hold(x){this.stuck=[x,...this.q];this.q=[];this.busy=false;this.cur=0;wave(false);showHear(true);const c=this.cb;this.cb=null;if(c)c()},
+ pump(){
+  if(this.busy||this.stuck)return;const x=this.q.shift();if(!x){this.check();return}
+  const id=++this.id;this.busy=true;this.cur=id;wave(true);
+  if(useG()){this.prefetch(x);this.pre.get(x).then(async res=>{
+    if(this.cur!==id)return;
+    if(res&&res.err){if(!this.warned){this.warned=true;toast(st.tq===today()?"Gemini voice free daily limit is used up. Using device voice until tomorrow.":"Gemini voice failed. Using device voice.")}this.gfail=true;this.q.unshift(x);this.busy=false;this.cur=0;this.pump();return}
+    try{await Promise.race([actx().resume(),new Promise(r=>setTimeout(r,1200))])}catch(e){}
+    if(this.cur!==id)return;if(actx().state!=="running"){this.hold(x);return}
+    await playBuf(res);this.fin(id)});return}
+  const sp=window.speechSynthesis;if(!sp){this.fin(id);return}
+  const lg=/[\u0D00-\u0D7F]/.test(x)?"ml-IN":"en-IN";const v=pickVoice(lg);
+  if(lg==="ml-IN"&&!v&&!this.mlw){this.mlw=true;toast("No Malayalam voice on this phone. Install one: Settings → Accessibility → Spoken Content → Voices → Malayalam. Or use Gemini voice in Settings.")}
+  const u=new SpeechSynthesisUtterance(x);u.lang=lg;if(v)u.voice=v;u.rate=parseFloat(st.dr)||1;u.volume=1;let started=false;
+  u.onstart=()=>{started=true;clearTimeout(this.ft)};u.onend=()=>this.fin(id);u.onerror=e=>{if(e.error==="canceled"||e.error==="interrupted")return;this.fin(id)};
+  clearTimeout(this.ft);this.ft=setTimeout(()=>{if(started||this.cur!==id)return;try{sp.cancel()}catch(e){}this.hold(x)},3500);
+  try{sp.speak(u)}catch(e){this.fin(id)}},
+ check(){if(!this.busy&&!this.q.length&&!this.stuck&&this.cb){const c=this.cb;this.cb=null;c()}},
+ stop(){this.q=[];this.busy=false;this.cur=0;this.stuck=null;this.sp=0;this.cb=null;this.buf="";this.gfail=false;this.pre=new Map();clearTimeout(this.ft);
+  try{if(this.src){this.src.onended=null;this.src.stop()}}catch(e){}this.src=null;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}wave(false);showHear(false)}
+};
+setInterval(()=>{const sp=window.speechSynthesis;if(sp&&SPK.busy&&sp.paused)sp.resume()},2500);
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=fillVoices;
+$("hear").onclick=()=>{unlockAudio();const s=SPK.stuck;SPK.stuck=null;showHear(false);if(s){SPK.q=s;SPK.pump()}};
+function say(x,force,cb){SPK.stop();if(!st.speak&&!force){if(cb)cb();return}SPK.cb=cb||null;setTimeout(()=>{SPK.feed(x,true);SPK.check()},90)}
+function confetti(){haptic([20,40,20,40,60]);for(let i=0;i<30;i++){const e=document.createElement("span");e.className="cf";e.textContent=["✨","🎉","💪","🔥","⭐"][i%5];e.style.left=Math.random()*100+"vw";e.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3200)}}
+
+/* ---------- brain ---------- */
+async function ask(system,msgs,max,onText){
+  const eng=st.eng==="auto"?(sample?"auto":(st.gk?"gemini":st.ck?"claude":"none")):st.eng;const cb=onText||(()=>{});
+  if(eng==="auto"){const r=await sample([{role:"user",content:system+"\n\nConversation follows."},{role:"assistant",content:"Understood."},...msgs],{cache:false,modelTier:"quick",onText:({text})=>cb(text)});return r.text}
+  if(eng==="gemini"){if(!st.gk)throw new Error("Add a Gemini key in Settings");
+    const url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(st.gm)+":"+(onText?"streamGenerateContent?alt=sse":"generateContent");
+    const r=await fetch(url,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":st.gk},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:msgs.map(m=>({role:m.role=="user"?"user":"model",parts:[{text:m.content}]})),generationConfig:{maxOutputTokens:max}})});
+    if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error&&j.error.message||r.status)}
+    if(!onText){const j=await r.json();return j.candidates[0].content.parts.map(p=>p.text||"").join("")}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="";
+    for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+        if(line.startsWith("data:")){try{const j=JSON.parse(line.slice(5));const p=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;if(p){full+=p.map(x=>x.text||"").join("");cb(full)}}catch(e){}}}}
+    return full}
+  if(eng==="claude"){const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":st.ck,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:max,system,messages:msgs})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error&&j.error.message||r.status);const out=j.content.map(c=>c.text||"").join("");cb(out);return out}
+  throw new Error("No brain connected. Open Settings and add a Gemini key.");
+}
+function memText(){const ks=Object.keys(st.days).sort().slice(-10);return "LONG-TERM PROFILE:\n"+(st.profile||"(nothing yet)")+"\n\nRECENT DAYS:\n"+(ks.map(k=>{const d=st.days[k];return k+" mood "+(d.mood||"?")+", habits "+(d.h?Object.keys(d.h).filter(x=>d.h[x]).length:0)+"/"+HAB.length+": "+(d.note||"")}).join("\n")||"(none)")}
+async function remember(){try{const out=await ask("You maintain a private memory for a personal coach about one user. Reply with ONLY compact JSON: {\"profile\":\"...\",\"today\":\"...\"}. profile: merge the old profile with new durable facts (goals, values, stressors, thinking loopholes and patterns, what motivates him, promises and commitments, routines, fitness data, key dates, people), max 30 short lines. today: one or two lines on how today went and what he committed to.",[{role:"user",content:"OLD PROFILE:\n"+(st.profile||"(none)")+"\n\nRECENT CHAT:\n"+cur.msgs.slice(-10).map(h=>h.role+": "+h.content).join("\n")}],1500);
+  const j=JSON.parse(out.replace(/```json|```/g,"").trim());if(j.profile){st.profile=j.profile;P("profile",st.profile)}if(j.today){day().note=j.today;sd();$("focus").textContent=j.today.slice(0,50)}}catch(e){}}
+
+/* ---------- chats ---------- */
+const welcome=()=>st.rl==="en"?"Devadath. Real talk: how are you actually doing right now? No fake answers. And what do you want out of today?":"എടാ Devadath, സത്യം പറ, ഇപ്പോൾ നിനക്ക് എങ്ങനെയുണ്ട്? ഒളിക്കണ്ട. ഇന്ന് എന്താണ് വേണ്ടത്?";
+function newChat(mode){if(cur&&!cur.msgs.length){cur.mode=mode||cur.mode}else{cur={id:Date.now(),title:"New chat",mode:mode||"Talk",msgs:[]};chats.unshift(cur)}renderThread();smode()}
+function smode(){$("smode").textContent=cur.mode+" · "+["","Gentle","Real","Savage"][st.lvl]}
+function add(x,me){const d=document.createElement("div");d.className=me?"u":"c";d.textContent=x;if(!me)d.onclick=()=>say(x,true);$("thread").appendChild(d);$("thread").scrollTop=1e9;return d}
+function renderThread(){$("thread").innerHTML="";if(!cur.msgs.length)add(welcome(),false);else cur.msgs.forEach(h=>add(h.content,h.role=="user"))}
+async function send(q){
+  q=(q||$("t").value).trim();if(!q||busy)return;$("t").value="";unlockAudio();haptic(12);
+  if(!cur.msgs.length)cur.title=q.slice(0,36);
+  busy=true;add(q,true);cur.msgs.push({role:"user",content:q});day();sd();
+  const b=add("",false);b.classList.add("typing");b.innerHTML="<i></i><i></i><i></i>";ostate("t");SPK.stop();
+  const live=st.speak||von,sys=CORE+"\n"+LV[st.lvl]+"\n"+RL[st.rl]+"\nNow: "+new Date().toLocaleString()+"\n"+MODES[cur.mode]+"\n\n"+memText();
+  const h=cur.msgs.slice(-14);while(h.length&&h[0].role!=="user")h.shift();let first=true;
+  try{
+    const a=await ask(sys,h,1500,txt=>{if(first){first=false;haptic([10,40,10])}b.classList.remove("typing");b.textContent=txt;$("thread").scrollTop=1e9;if(live)SPK.feed(txt,false)});
+    b.classList.remove("typing");b.textContent=a;b.onclick=()=>say(a,true);cur.msgs.push({role:"assistant",content:a});
+    if(live)SPK.feed(a,true);$("heart").classList.remove("on");$("heart").textContent="♡";
+    if(++st.n%3==0)remember();
+  }catch(e){b.classList.remove("typing");b.textContent="Error: "+e.message;cur.msgs.pop()}
+  busy=false;if(!SPK.busy&&!von)ostate("");persist();renderRecent();
+}
+function openSess(){$("sess").classList.add("open");smode();$("thread").scrollTop=1e9;haptic(10)}
+function go(prompt,mode){newChat(mode||"Talk");openSess();if(prompt)setTimeout(()=>send(prompt),350)}
+$("sdown").onclick=()=>{vstop();SPK.stop();$("sess").classList.remove("open");renderRecent();renderLib()};
+$("snew").onclick=$("cnew").onclick=()=>{vstop();SPK.stop();newChat(cur.mode);persist();toast("New chat")};
+$("go").onclick=()=>send();$("t").addEventListener("keydown",e=>{if(e.key==="Enter")send()});
+$("ckey").onclick=()=>{$("ibar").classList.toggle("show");if($("ibar").classList.contains("show"))$("t").focus()};
+$("crep").onclick=()=>{const l=[...cur.msgs].reverse().find(m=>m.role==="assistant");if(l)say(l.content,true);else toast("Nothing to replay yet")};
+$("cspk").onclick=()=>{st.speak=!st.speak;P("sp3",st.speak);$("cspk").textContent=st.speak?"🔊":"🔇";if(!st.speak)SPK.stop();toast(st.speak?"Voice on. Tap any reply to replay.":"Voice off")};
+$("sint").onclick=()=>{st.lvl=String(st.lvl%3+1);P("lvl",st.lvl);smode();toast(["","Gentle","Real","Savage"][st.lvl]+" mode")};
+$("smd").onclick=()=>{const k=Object.keys(MODES);cur.mode=k[(k.indexOf(cur.mode)+1)%k.length];smode();toast("Mode: "+cur.mode)};
+$("sset").onclick=()=>{$("sess").classList.remove("open");vstop();SPK.stop();tab("me")};
+$("heart").onclick=()=>{const l=[...cur.msgs].reverse().find(m=>m.role==="assistant");if(!l)return;st.profile+="\nSAVED INSIGHT: "+l.content.slice(0,220);P("profile",st.profile);$("heart").classList.add("on");$("heart").textContent="♥";haptic([10,30,10]);toast("Saved to memory")};
+
+/* ---------- live voice ---------- */
+function vstop(){von=false;try{if(vrec)vrec.stop()}catch(e){}vrec=null;$("live").classList.remove("rec");$("live").textContent="🎙";if(!SPK.busy)ostate("")}
+function vlisten(){
+  if(!von||vrec)return;vrec=new MIC();vrec.lang=st.lang;vrec.interimResults=true;vrec.continuous=false;let txt="";
+  vrec.onstart=()=>ostate("l");
+  vrec.onresult=e=>{txt=[...e.results].map(r=>r[0].transcript).join(" ");$("sst").textContent=txt};
+  vrec.onerror=e=>{if(e.error=="no-speech")return;if(e.error=="language-not-supported"&&st.lang!=="en-IN"){st.lang="en-IN";P("lg2",st.lang);toast("Malayalam voice input isn't supported on this device. Switched to English input.");return}toast("Mic error: "+e.error+". Use the keyboard mic instead.");vstop()};
+  vrec.onend=async()=>{vrec=null;if(!von)return;if(!txt.trim()){vlisten();return}
+    await send(txt);SPK.cb=()=>vlisten();SPK.check();if(!SPK.busy&&!SPK.stuck)vlisten()};
+  try{vrec.start()}catch(e){vrec=null;toast("Couldn't start the mic: "+e.message);vstop()}
+}
+$("live").onclick=async()=>{
+  if(von){vstop();SPK.stop();return}
+  if(!MIC||navigator.standalone){toast(navigator.standalone?"iPhone blocks the mic in home-screen apps. Open this page in Safari, or tap ⌨ and use your keyboard mic.":"No speech recognition here. Tap ⌨ and use your keyboard mic.");$("ibar").classList.add("show");return}
+  try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(x=>x.stop())}catch(e){toast("Mic permission is blocked. Allow the microphone for this site, then retry.");return}
+  von=true;$("live").classList.add("rec");$("live").textContent="⏸";SPK.stop();vlisten();
+};
+
+/* ---------- tabs & screens ---------- */
+function tab(n){document.querySelectorAll(".scr").forEach(e=>e.classList.toggle("on",e.id=="s-"+n));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab==n));
+  if(n=="explore"){chart();habits()}if(n=="lib")renderLib();if(n=="me")fillMe();if(n=="home")paint();$("s-"+n).scrollTop=0}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)tab(b.dataset.tab)});
+function paint(){const h=new Date().getHours();$("gr").textContent=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+  let s=0,d=new Date();for(;;){if(st.days[dk(d)]){s++;d.setDate(d.getDate()-1)}else break}
+  $("streak").textContent=s?"🔥 "+s+"-day streak":"Start your streak today";
+  const td=st.days[today()]||{};$("focus").textContent=(td.note||"Win the day").slice(0,50);
+  document.querySelectorAll(".mood").forEach(b=>b.classList.toggle("on",td.mood==b.dataset.m));renderRecent()}
+CATS.forEach(c=>{const b=document.createElement("button");b.className="cat";b.innerHTML="<span>"+c[0]+"</span>"+c[1];b.onclick=()=>go(c[3],c[2]);$("cats").appendChild(b)});
+function item(c,del){const d=document.createElement("div");d.className="item glass";d.innerHTML="<div class='th'>"+(EMO[c.mode]||"💬")+"</div><div class='tx'><b></b><span class='sm'></span></div>";d.querySelector("b").textContent=c.title;d.querySelector("span").textContent=c.msgs.length+" messages · "+new Date(c.id).toLocaleDateString();
+  if(del){const x=document.createElement("button");x.className="gbtn";x.textContent="✕";x.style.cssText="width:34px;height:34px;font-size:13px";let arm=0;x.onclick=ev=>{ev.stopPropagation();if(!arm){arm=1;x.textContent="Delete?";x.style.width="auto";x.style.padding="0 10px";setTimeout(()=>{arm=0;x.textContent="✕";x.style.width="34px";x.style.padding=""},3000)}else{chats=chats.filter(k=>k!==c);if(cur===c)cur=null;persist();renderLib();renderRecent()}};d.appendChild(x)}
+  const p=document.createElement("div");p.className="pp";p.textContent="▶";d.appendChild(p);d.onclick=()=>{cur=c;renderThread();openSess()};return d}
+function renderRecent(){const r=$("recent");r.innerHTML="";const l=chats.filter(c=>c.msgs.length).slice(0,3);if(!l.length)r.innerHTML="<div class='sm'>No chats yet. Tap ▶ to begin.</div>";l.forEach(c=>r.appendChild(item(c)))}
+function renderLib(){const r=$("liblist");r.innerHTML="";const l=chats.filter(c=>c.msgs.length);if(!l.length)r.innerHTML="<div class='sm'>Your conversations will appear here.</div>";l.forEach(c=>r.appendChild(item(c,true)))}
+$("libnew").onclick=()=>go("","Talk");
+$("hplay").onclick=()=>go("Plan my day. Ask me quick questions first.","Plan");
+function hq(){const q=$("hq").value.trim();if(!q)return;$("hq").value="";newChat("Talk");openSess();setTimeout(()=>send(q),350)}
+$("hsend").onclick=hq;$("hq").addEventListener("keydown",e=>{if(e.key==="Enter")hq()});
+function cards(id,arr,fn,sub){arr.forEach(a=>{const b=document.createElement("button");b.className="card glass";b.innerHTML="<b></b>"+(sub?"<span></span>":"");b.children[0].textContent=a[0];if(sub)b.children[1].textContent=a[1];b.onclick=()=>fn(a);$(id).appendChild(b)})}
+cards("mind",MIND,a=>go(a[2],a[3]),1);cards("boost",BOOST,a=>go(a[1],"Talk"));cards("body",BODY,a=>go(a[1],"Trainer"));
+document.querySelectorAll(".mood").forEach(b=>b.onclick=()=>{day().mood=+b.dataset.m;sd();paint();chart()});
+function chart(){const c=$("chart");c.innerHTML="";for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const m=(st.days[dk(d)]||{}).mood||0;const e=document.createElement("div");e.style.height=(m?m*17:4)+"px";e.style.opacity=m?1:.3;c.appendChild(e)}}
+function habits(){const h=$("habits");h.innerHTML="";const dd=day();dd.h=dd.h||{};HAB.forEach(n=>{const b=document.createElement("button");b.className="habit glass"+(dd.h[n]?" done":"");b.innerHTML="<i>"+(dd.h[n]?"✓":"")+"</i><span></span>";b.children[1].textContent=n;b.onclick=()=>{dd.h[n]=!dd.h[n];sd();habits();if(HAB.every(x=>dd.h[x]))confetti()};h.appendChild(b)});$("hp").style.width=Math.round(HAB.filter(n=>dd.h[n]).length/HAB.length*100)+"%"}
+let bi=null;
+$("bgo").onclick=()=>{if(bi){clearInterval(bi);bi=null;$("borb").style.transform="";$("bt").textContent="Breathe in 4, hold 4, out 6";$("bgo").textContent="Start";return}
+  $("bgo").textContent="Stop";const ph=[["Breathe in…",4,1.6],["Hold…",4,1.6],["Breathe out…",6,1]];let i=0,left=0;
+  const tick=()=>{if(left<=0){const p=ph[i%3];$("bt").textContent=p[0];$("borb").style.transitionDuration=p[1]+"s";$("borb").style.transform="scale("+p[2]+")";left=p[1];haptic(p[2]>1?[15,60,15]:20);i++;if(i>=21){$("bgo").click();$("bt").textContent="Well done. Notice how you feel.";return}}left--};
+  tick();bi=setInterval(tick,1000)};
+const IDS=Object.keys(D);
+function fillMe(){fillVoices();IDS.forEach(k=>$(k).value=st[k]);$("mem").value=st.profile}
+$("save").onclick=()=>{IDS.forEach(k=>{let v=$(k).value.trim();if(!v&&D[k])v=D[k];st[k]=v;P(KEY[k]||k,v)});st.profile=$("mem").value;P("profile",st.profile);toast("Saved");haptic([10,30,10])};
+$("wipe").onclick=()=>{chats=[];cur=null;persist();newChat("Talk");renderRecent();renderLib();toast("All chats erased")};
+(async()=>{try{if(window.claude)sample=await claude.use("sample")}catch(e){}})();
+for(let i=0;i<24;i++)$("eq").appendChild(document.createElement("i"));
+$("cspk").textContent=st.speak?"🔊":"🔇";
+cur=chats.find(c=>c.msgs.length)||null;if(!cur)newChat("Talk");else renderThread();
+paint();
+</script>
+</body>
+</html>
